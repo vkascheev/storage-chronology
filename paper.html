@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Discussion preprint</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="print.css" />
+</head>
+<body>
+<h1
+id="can-the-same-storage-design-serve-every-calendar-consistent-with-the-data">Can
+the same storage design serve every calendar consistent with the
+data?</h1>
+<p>22 December 2026 · Provisional manuscript · Based on the publicly
+posted version</p>
+<p><strong>Question.</strong> Suppose a model retains each day’s hourly
+profile and the season in which it occurred, but loses the ordering of
+days within each season. How can one check whether a proposed energy
+capacity can meet every such cyclic calendar? A negative answer should
+produce an actual failing calendar. The number of orders can exceed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>396</mn></msup><annotation encoding="application/x-tex">10^{396}</annotation></semantics></math>
+even for a single year split into months.</p>
+<p><strong>Result.</strong> For the scalar store below with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+time steps,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+days, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>s</mi></msub><annotation encoding="application/x-tex">m_s</annotation></semantics></math>
+days in each season
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+a certificate or counterexample takes</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo>+</mo><munder><mo>∑</mo><mi>s</mi></munder><msub><mi>m</mi><mi>s</mi></msub><mi mathvariant="normal">log</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+O\left(H+\sum_s m_s\log(m_s+1)\right)
+</annotation></semantics></math></p>
+<p>arithmetic operations and comparisons when the product of the hourly
+retention factors is the same for each day of a given season. Individual
+days may have different net supplies, charge limits, discharge
+requirements, conversion losses and internal profiles. The
+common-product assumption holds in particular with equal day lengths and
+a constant fractional standing loss. Without it the reference algorithm
+needs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>H</mi><mo>+</mo><msub><mo>∑</mo><mi>s</mi></msub><msubsup><mi>m</mi><mi>s</mi><mn>2</mn></msubsup><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(H+\sum_s m_s^2\log(m_s+1))</annotation></semantics></math>
+operations. Seasons with and without this property can coexist. Space is
+linear. The implementation uses exact fractions for integer and rational
+inputs. This is an arithmetic complexity result. The bit lengths of
+exact coefficients can grow with the horizon.</p>
+<p><strong>Quantifiers matter.</strong> The calendar is chosen, then
+repeated exactly. Every admissible calendar must have some feasible
+cyclic trajectory. Calendars may have different starting levels. The
+guarantee does not protect a fixed initial inventory against every order
+or against a different adversarial order every year. For example, the
+two unit steps
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1,-1</annotation></semantics></math>
+with unit capacity and no losses admit both cyclic orders but need
+opposite starting states.</p>
+<h2 id="physical-model">Physical model</h2>
+<p>There is a single energy balance. After accounting for charging
+power, discharge power and efficiencies, let the largest possible stored
+energy at the end of one step from state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+be</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mo>,</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mn>0</mn><mo>&lt;</mo><mi>a</mi><mo>≤</mo><mn>1</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+f(x)=\min(E,ax+b),\qquad 0&lt;a\le1,
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E\ge0</annotation></semantics></math>
+is the energy capacity. If the maximum is negative the step fails.
+Otherwise it is attainable. Curtailment of excess supply is allowed. The
+inputs must already exclude instantaneously impossible loads, for
+example a discharge need above the power limit. No prices, networks,
+coupled stores, start costs, endogenous changes of efficiency or
+operational reserves enter the theorem. A cyclic trajectory using the
+stepwise maxima suffices if any cyclic trajectory exists, as shown
+below.</p>
+<p>For algebraic operations extend these maps to the whole real line,
+even when a negative state has no physical meaning. Each nonempty
+composition has form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mi>x</mi><mo>+</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(Ax+B,C)</annotation></semantics></math>,
+by monotonicity. For every prefix of a day check
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C\ge0</annotation></semantics></math>.
+Otherwise that day is impossible. Set its minimum admissible starting
+state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>B</mi><mi>/</mi><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d=\max(0,\max_{\mathrm{prefixes}}(-B/A))</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>&gt;</mo><mi>E</mi></mrow><annotation encoding="application/x-tex">d&gt;E</annotation></semantics></math>,
+the day is impossible. The day’s full map together with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+is then sufficient. Daily inputs at or above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+make every prefix feasible under the maximum trajectory. Inputs below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+cannot succeed.</p>
+<h2 id="why-testing-all-cyclic-cuts-is-exact">Why testing all cyclic
+cuts is exact</h2>
+<p>For one fixed ordering of days write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>
+for their thresholds,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>i</mi></msub><annotation encoding="application/x-tex">f_i</annotation></semantics></math>
+for their extended daily maps, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mi>x</mi><msub><mo stretchy="false" form="postfix">)</mo><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(Tx)_{i+1}=f_i(x_i)</annotation></semantics></math>
+with cyclic indices. The calendar is feasible if and only if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mi>N</mi></msup><mi>d</mi><mo>≥</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">T^N d\ge d</annotation></semantics></math>
+coordinatewise.</p>
+<p>For necessity any feasible sequence of daily inputs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">x\ge d</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>x</mi><mo>≥</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">Tx\ge x</annotation></semantics></math>.
+Monotonicity gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mi>N</mi></msup><mi>x</mi><mo>≥</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">T^N x\ge x</annotation></semantics></math>.
+Each output
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>T</mi><mi>N</mi></msup><mi>x</mi><msub><mo stretchy="false" form="postfix">)</mo><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">(T^N x)_i</annotation></semantics></math>
+depends only on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+and has Lipschitz constant at most one. Decreasing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>
+therefore yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>T</mi><mi>N</mi></msup><mi>d</mi><msub><mo stretchy="false" form="postfix">)</mo><mi>i</mi></msub><mo>≥</mo><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">(T^N d)_i\ge d_i</annotation></semantics></math>.</p>
+<p>Conversely let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mrow><mn>0</mn><mo>≤</mo><mi>r</mi><mo>&lt;</mo><mi>N</mi></mrow></msub><msup><mi>T</mi><mi>r</mi></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">u=\max_{0\le r&lt;N} T^r d</annotation></semantics></math>
+coordinatewise. Each coordinate of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is an increasing function of a single input coordinate, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>u</mi><mo>=</mo><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mrow><mn>1</mn><mo>≤</mo><mi>r</mi><mo>≤</mo><mi>N</mi></mrow></msub><msup><mi>T</mi><mi>r</mi></msup><mi>d</mi><mo>≥</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">Tu=\max_{1\le r\le N}T^r d\ge u</annotation></semantics></math>.
+The iterates from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+increase weakly and are bounded above by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>.
+Continuity gives a fixed point dominating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>.
+Its daily maxima are feasible at every internal step and link exactly
+around the year. This also covers zero storage and years with several
+fixed points.</p>
+<h2 id="avoiding-enumeration">Avoiding enumeration</h2>
+<p>For each season compute the pointwise minimum of the extended output
+over its permutations. This is a single capped affine map. To see why,
+expand a composition into the minimum of the uncapped affine term and
+one term from each cap propagated through the later affine maps. All
+uncapped terms have the same slope. Minimize their intercept and the
+constant terms separately. The resulting minimum at any input is
+attained by some order. One order need not work for every input.</p>
+<p>Order the affine maps
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i x+b_i</annotation></semantics></math>
+by decreasing fixed point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>i</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b_i/(1-a_i)</annotation></semantics></math>,
+placing positive translations first and negative translations last. This
+minimizes the full affine term by adjacent exchange. To minimize a cap
+term, place after its day all other maps with fixed point at most that
+cap in sorted order, moving the unused maps before its day. Each chosen
+map reduces the state weakly and leaves it at least at the next fixed
+point. This proves the optimal suffix rule. Appendix A proves these
+statements and the accelerated computation of all pivots.</p>
+<p>Now cut the cyclic calendar just before a chosen day
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+and evaluate at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>.
+After this day, all other seasons appear in a single consecutive block,
+in cyclic order. This block can be placed <strong>anywhere</strong>
+among the other days of the current season. Every such placement is
+allowed, since rotating back to the calendar boundary joins the two
+pieces of the current season. Minimize the other seasons in sequence,
+using monotonicity and the independent choice of each permutation. Their
+combined minimum map is one additional item. Prefix and suffix
+compositions of the season minima construct all these external blocks in
+linear time after sorting.</p>
+<p>For each starting day, minimize the output over permutations of the
+remaining days and the optional block. Check it against that day’s
+threshold. Every minimum must pass, by the fixed-calendar criterion and
+interchange of the two universal quantifiers. If one fails, realize its
+minimizing term, expanding the external block at its actual input, to
+obtain a failing order. The common-retention algorithm evaluates all
+those minima for a season together and needs just one explicit
+reconstruction if a check fails. Otherwise the reference implementation
+works one cut at a time.</p>
+<h2 id="independent-checks">Independent checks</h2>
+<p>Run the scripts from the same folder with standard Python 3.10 or
+later. The model operates on integers or fractions. Decimal strings
+converted to fractions avoid binary rounding at the feasibility
+boundary.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Script</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>validate.py</code></td>
+<td>All 85,401 labelled orders in 6,084 small instances, and 800
+independent evaluations of the envelope, with exact arithmetic</td>
+</tr>
+<tr>
+<td><code>review_oracle.py</code></td>
+<td>A second implementation eliminates hourly states by scaling the
+inequalities. It checked 132,128 orders in 17,252 instances, including
+2,010 with both feasible and infeasible orders. Every returned negative
+witness failed its independent check.</td>
+</tr>
+<tr>
+<td><code>test_fast.py</code></td>
+<td>Agreement with the separate per-pivot method for 13,568 exact
+outputs. An illustrative all-feasible 365-day single season took about
+0.02 s vs 1.17 s in one local run.</td>
+</tr>
+<tr>
+<td><code>review_fast_check.py</code></td>
+<td>Direct permutation minima for 13,280 starting-day outputs, including
+one external block with a different retention</td>
+</tr>
+</tbody>
+</table>
+<p>These checks supplement the argument. There has been no formal
+verification or human peer review.</p>
+<h2 id="position-and-scope">Position and scope</h2>
+<p><a href="https://doi.org/10.4230/LIPIcs.ISAAC.2016.42">Kawase, Makino
+and Seimi, ISAAC 2016</a> already analyze total and partial affine
+composition ordering and isolate an active constant for the related
+clipped problem. <a
+href="https://doi.org/10.1016/j.apenergy.2018.01.023">Kotzur et
+al. (2018)</a> model storage inside and across typical periods using a
+chronology. <a
+href="https://doi.org/10.1109/PowerTech55446.2023.10202993">Moradi-Sepahvand
+and Tindemans (2023)</a> study time aggregation accounting for
+chronology and extremes. The proposed contribution is the combination of
+the cyclic all-cuts test, the season reduction and the simultaneous
+exclusion computation. This limited search does not establish
+priority.</p>
+<p>A failing permutation is a stress test. Its probability is unknown. A
+physically appropriate uncertainty set can be much smaller than all
+reorderings within a month. Before using this test to change an
+investment, compare the witness with weather persistence, operational
+constraints, and the cost and reliability consequences under a full
+chronological model.</p>
+<p><strong>Public research record.</strong> Research initiated and
+coordinated by Vladislav Kashcheev; derivations, code, analyses and
+independent automated checks were produced by AI agents (Anthropic
+Claude and OpenAI Codex/Astra). No human peer review or independent
+human verification is claimed. This is a provisional discussion
+preprint, not a peer-reviewed publication or established priority.</p>
+<p><a
+href="https://gist.github.com/vkascheev/d437d4fe077277dbfe4995cf7f90f544">Original
+public note and source</a>.</p>
+<h1 id="appendix-a.-all-starting-days-in-one-sweep">Appendix A. All
+starting days in one sweep</h1>
+<h2 id="claim">Claim</h2>
+<p>Consider a season with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m\ge1</annotation></semantics></math>
+labelled days. Each day has a map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>g</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f_i(x)=\min(g_i(x),c_i)</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">g_i(x)=a_i x+b_i</annotation></semantics></math>
+and a required starting level
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>.
+Suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mi>α</mi><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">a_i=\alpha\in(0,1]</annotation></semantics></math>
+for these days. We may add one more map of the same form, with any slope
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(0,1]</annotation></semantics></math>,
+representing the other seasons as a single block. This extra map may
+appear anywhere among the remaining days but cannot be a starting
+day.</p>
+<p>For every real day
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+compute the smallest final value obtainable by starting at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>,
+applying
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>i</mi></msub><annotation encoding="application/x-tex">f_i</annotation></semantics></math>,
+then applying each remaining map exactly once in any order. All
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+answers together take
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(m\log(m+1))</annotation></semantics></math>
+comparisons and arithmetic operations and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(m)</annotation></semantics></math>
+working space. The proof allows arbitrary real
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>i</mi></msub><mo>,</mo><msub><mi>c</mi><mi>i</mi></msub><mo>,</mo><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">b_i,c_i,d_i</annotation></semantics></math>.
+The complexity counts exact scalar operations, which can have growing
+bit cost for rational inputs.</p>
+<h2 id="the-two-types-of-terms">The two types of terms</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+count all maps including the optional block. Sort them in decreasing
+order of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msub><mi>b</mi><mi>i</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r_i=b_i/(1-a_i)</annotation></semantics></math>,
+using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math>
+for nonnegative translations and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">-\infty</annotation></semantics></math>
+for negative translations. Break ties consistently and number sorted
+positions from 0 to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>.</p>
+<p>Expand a composition by distributing each increasing affine map over
+the minimum. Its value is the minimum of one purely affine term and one
+term for each cap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>j</mi></msub><annotation encoding="application/x-tex">c_j</annotation></semantics></math>,
+followed by exactly the affine maps occurring after
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.
+The minimum over orders can be taken separately for each term, since
+both index sets are finite.</p>
+<p>For the purely affine term, sorting is optimal. The difference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>q</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>g</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>g</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>g</mi><mi>q</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>a</mi><mi>p</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mi>b</mi><mi>q</mi></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>a</mi><mi>q</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mi>b</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">g_q(g_p(x))-g_p(g_q(x))=(1-a_p)b_q-(1-a_q)b_p</annotation></semantics></math>
+is nonpositive when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>p</mi></msub><mo>≥</mo><msub><mi>r</mi><mi>q</mi></msub></mrow><annotation encoding="application/x-tex">r_p\ge r_q</annotation></semantics></math>.
+This includes translations under the convention above. An increasing
+continuation preserves the inequality.</p>
+<p>For the term starting at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>j</mi></msub><annotation encoding="application/x-tex">c_j</annotation></semantics></math>,
+any subset of the other maps can follow
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+in any order. Put the unused maps before
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.
+Sort the chosen subset as above. Discarding its initial maps with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><msub><mi>c</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">r&gt;c_j</annotation></semantics></math>
+can only help, since they map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>c</mi><mi>j</mi></msub><mo>,</mo><mi>∞</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[c_j,\infty)</annotation></semantics></math>
+into itself. In the rest of the sorted sequence each successive fixed
+point is at most the current state. Applying its map reduces the state
+weakly while keeping it at least that fixed point. Negative translations
+come last and always reduce the state. Hence inserting every remaining
+eligible map can only help. The optimal suffix begins at</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>j</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">{</mo><mi>t</mi><mo>:</mo><msub><mi>r</mi><mi>t</mi></msub><mo>≤</mo><msub><mi>c</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">}</mo><mo>∪</mo><mo stretchy="false" form="prefix">{</mo><mi>n</mi><mo stretchy="false" form="postfix">}</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+k_j=\min\bigl(\{t:r_t\le c_j\}\cup\{n\}\bigr)
+</annotation></semantics></math></p>
+<p>and skips
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+and any excluded starting day. The same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>j</mi></msub><annotation encoding="application/x-tex">k_j</annotation></semantics></math>
+works for every exclusion. Ties at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>j</mi></msub><annotation encoding="application/x-tex">c_j</annotation></semantics></math>
+are harmless.</p>
+<h2 id="deleting-a-position-from-an-affine-suffix">Deleting a position
+from an affine suffix</h2>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>g</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>∘</mo><mi>⋯</mi><mo>∘</mo><msub><mi>g</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>A</mi><mi>t</mi></msub><mi>x</mi><mo>+</mo><msub><mi>B</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">S_t(x)=(g_{n-1}\circ\cdots\circ g_t)(x)=A_t x+B_t</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">S_n(x)=x</annotation></semantics></math>.
+Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>S</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>g</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_t(x)=S_{t+1}(g_t(x))</annotation></semantics></math>.
+Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>i</mi></msub><mo>=</mo><msub><mi>B</mi><mi>i</mi></msub><mo>−</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mi>B</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>S</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>S</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>y</mi><mo>−</mo><msub><mi>h</mi><mi>i</mi></msub></mrow><msub><mi>a</mi><mi>i</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+h_i=B_i-a_iB_{i+1}, \qquad
+L_i(y)=S_{i+1}(S_i^{-1}(y))=\frac{y-h_i}{a_i}.
+</annotation></semantics></math></p>
+<p>Indeed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mi>A</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A_i=a_iA_{i+1}&gt;0</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>i</mi></msub><annotation encoding="application/x-tex">g_i</annotation></semantics></math>
+belongs to an affine suffix producing output
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>,
+removing it changes the output to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L_i(y)</annotation></semantics></math>.
+For two deletions, perform the earlier one first. The later deletion
+then still has its full suffix available. In general these operations do
+not commute.</p>
+<p>Fix the starting day
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+and set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x_i=f_i(d_i)</annotation></semantics></math>.
+The purely affine term over the remaining maps is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>S</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L_i(S_0(x_i))</annotation></semantics></math>.
+This also gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+if the remaining sequence is empty.</p>
+<p>For each candidate cap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+precompute</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>j</mi></msub><mo>=</mo><msub><mi>S</mi><msub><mi>k</mi><mi>j</mi></msub></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>v</mi><mi>j</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>L</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>k</mi><mi>j</mi></msub><mo>≤</mo><mi>j</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>u</mi><mi>j</mi></msub></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>k</mi><mi>j</mi></msub><mo>&gt;</mo><mi>j</mi><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+u_j=S_{k_j}(c_j),\qquad
+v_j=\begin{cases}L_j(u_j)&amp; k_j\le j,\\ u_j&amp; k_j&gt;j.\end{cases}
+</annotation></semantics></math></p>
+<p>Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>j</mi></msub><annotation encoding="application/x-tex">v_j</annotation></semantics></math>
+skips
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+itself wherever necessary. The table lists all contributions with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i\ne j</annotation></semantics></math>.
+Intervals are half open. Ignore empty intervals.</p>
+<table>
+<thead>
+<tr>
+<th>Starting positions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></th>
+<th>Contribution</th>
+<th>Heap key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mi>j</mi></msub><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0,\min(k_j,j))</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo>,</mo><msub><mi>k</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[j+1,k_j)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>j</mi></msub><annotation encoding="application/x-tex">v_j</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>j</mi></msub><annotation encoding="application/x-tex">v_j</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mi>j</mi></msub><mo>,</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[\max(k_j,j+1),n)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L_i(v_j)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>j</mi></msub><annotation encoding="application/x-tex">v_j</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>k</mi><mi>j</mi></msub><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[k_j,j)</annotation></semantics></math>,
+real
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L_j(L_i(u_j))</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>j</mi></msub><mo>−</mo><mi>α</mi><msub><mi>h</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">u_j-\alpha h_j</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>k</mi><mi>j</mi></msub><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[k_j,j)</annotation></semantics></math>,
+extra block
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L_j(L_i(u_j))</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>j</mi></msub><mo>−</mo><mi>α</mi><msub><mi>h</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">u_j-\alpha h_j</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>The first row excludes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+outside the suffix. The second row removes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+after any removal of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.
+In the last two rows
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+occurs before
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+in the suffix, so the first removal must be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.
+For any real starting day,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msub><mi>u</mi><mi>j</mi></msub><mo>−</mo><mi>α</mi><msub><mi>h</mi><mi>j</mi></msub><mo>−</mo><msub><mi>h</mi><mi>i</mi></msub></mrow><mrow><mi>α</mi><msub><mi>a</mi><mi>j</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mi>j</mi></msub><mo>−</mo><mi>α</mi><msub><mi>h</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><msub><mi>a</mi><mi>j</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+L_j(L_i(u_j))
+=\frac{u_j-\alpha h_j-h_i}{\alpha a_j}
+=\frac{L_i(u_j-\alpha h_j)}{a_j}.
+</annotation></semantics></math></p>
+<p>Within each row, the contribution is an increasing function of its
+key for fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.
+In the third row
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">a_j=\alpha</annotation></semantics></math>,
+and the fourth has at most one map. Keeping the latter separate is
+essential when its slope differs.</p>
+<h2 id="sweep-and-complexity">Sweep and complexity</h2>
+<p>Store each interval in a bucket at its left endpoint, with its key,
+exclusive right endpoint and map index. Scan all positions, adding each
+bucket to four separate minimum heaps, one for each row. Even at the
+extra block’s position, perform the insertions. For a real starting day,
+remove expired entries while they are at a heap root. The root of each
+nonempty heap is then a least active key, since smaller expired keys
+have been removed. Take the minimum of the purely affine term and the
+contributions computed from these roots. Restore the original day
+labels.</p>
+<p>The suffix arrays take linear time. Sorting and binary searches for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>j</mi></msub><annotation encoding="application/x-tex">k_j</annotation></semantics></math>
+cost
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n\log(n+1))</annotation></semantics></math>.
+There are at most four intervals per map. Each enters one heap once and
+is removed at most once. The heaps and buckets use linear space. This
+proves the claim.</p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+days and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+hours, if the real days have a common slope <strong>within each
+season</strong>, the complete test takes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>H</mi><mo>+</mo><mi>N</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(H+N\log(N+1))</annotation></semantics></math>
+scalar operations. The common slope may differ between seasons. Each
+seasonal envelope uses one sort and suffix calculation, and prefix and
+suffix compositions across seasons supply the extra blocks in linear
+total time. If a day fails, reconstruct its ordering once by recomputing
+the ordinary envelope on the remaining maps and expanding the other
+seasons. This stays within the same bound. A season with unequal daily
+slopes uses the general algorithm.</p>
+<h2 id="independent-check">Independent check</h2>
+<p>Run <code>python -B review_fast_check.py</code> from the package
+directory. Direct evaluation of all permutations after each starting day
+matched all 13,280 returned values across 3,380 groups. Tests include
+singleton groups, duplicate maps, ties, translations of either sign,
+fractional retention and an optional extra block of varying slope. The
+reference calculation uses neither suffix deletion nor the ordinary
+envelope routine.</p>
+<p>The related affine ordering and single active constant arguments are
+discussed in <a
+href="https://doi.org/10.4230/LIPIcs.ISAAC.2016.42">Kawase, Makino and
+Seimi (ISAAC 2016)</a>, particularly Theorems 1 and 4 and Lemma 13. The
+sweep here computes all single-day exclusions together.</p>
+</body>
+</html>
